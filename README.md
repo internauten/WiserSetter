@@ -1,39 +1,41 @@
 # Wiser by Feller Property Setter
 
-Eine Anwendung, die alle Devices und Channels holt und die aktuellen Einstellungen der Inputs in eine Tabelle (CSV) schreibt. In einem zweiten Schritt liest das Programm diese Tabelle und setzt die dort eingetragenen Werte.
+English | [Deutsch](README.de.md)
 
-## Dokumentation
+An application that fetches all devices and channels and writes the current input settings to a table (CSV). In a second step, it reads this table and applies the values it contains.
 
-- [Wiser by Feller API-Dokumentation](https://feller-ag.github.io/wiser-api/) (verwendet: Version 6.0.51)
-- [GitHub-Repository der API](https://github.com/Feller-AG/wiser-api)
+## Documentation
 
-## Grober Ablauf
+- [Wiser by Feller API documentation](https://feller-ag.github.io/wiser-api/) (version used: 6.0.51)
+- [API repository on GitHub](https://github.com/Feller-AG/wiser-api)
 
-Export (Tabelle schreiben):
+## How it works
 
-1. Alle Devices holen (`GET /api/devices`)
-2. Je Device die Config holen (`GET /api/devices/{device_id}/config`)
-3. Config wieder verwerfen (`DELETE /api/devices/config/{config_id}`)
+Export (write the table):
 
-Apply (Tabelle anwenden), je Device in der Tabelle:
+1. Get all devices (`GET /api/devices`)
+2. For each device, get the config (`GET /api/devices/{device_id}/config`)
+3. Discard the config again (`DELETE /api/devices/config/{config_id}`)
 
-1. Config holen (`GET /api/devices/{device_id}/config`)
-2. Je geändertem Channel (Input) Farbe und Helligkeit setzen (`PATCH /api/devices/config/{config_id}/inputs/{channel}`)
-3. Config anwenden (`PUT /api/devices/config/{config_id}`) oder, wenn nichts geändert wurde oder ein Fehler auftrat, verwerfen (`DELETE /api/devices/config/{config_id}`)
+Apply (apply the table), for each device in the table:
 
-## Autorisierung
+1. Get the config (`GET /api/devices/{device_id}/config`)
+2. For each changed channel (input), set color and brightness (`PATCH /api/devices/config/{config_id}/inputs/{channel}`)
+3. Apply the config (`PUT /api/devices/config/{config_id}`) or, if nothing changed or an error occurred, discard it (`DELETE /api/devices/config/{config_id}`)
 
-Jeder Request hat einen `Authorization`-Header. Dessen Wert besteht aus dem Text `Bearer` und der User ID. Wie diese erhältlich ist, steht im Manual.
+## Authorization
+
+Every request has an `Authorization` header. Its value consists of the text `Bearer` and the user ID. The manual explains how to obtain the user ID.
 
 `Authorization: Bearer {userid}`
 
-## Alle Devices holen
+## Get all devices
 
 Request:
 
 `GET http://{wiser_ip}/api/devices`
 
-Ohne Body.
+No body.
 
 Response:
 
@@ -77,13 +79,13 @@ Response:
 }
 ```
 
-## Je Device die Config ID und die Channels holen
+## Get the config ID and channels of a device
 
 Request:
 
 `GET http://{wiser_ip}/api/devices/{device_id}/config`
 
-Achtung: Dieser Request versetzt das Device in den Konfigurationsmodus, bis die Config angewendet oder verworfen wird.
+Note: This request puts the device into configuration mode until the config is applied or discarded.
 
 Response:
 
@@ -132,13 +134,13 @@ Response:
 }
 ```
 
-## Je Input Channel die aktuelle Konfiguration holen
+## Get the current configuration of an input channel
 
 Request:
 
 `GET http://{wiser_ip}/api/devices/config/{config_id}/inputs/{channel}`
 
-`{channel}` ist die Position in der Liste `inputs`, beginnend bei 0.
+`{channel}` is the position in the `inputs` list, starting at 0.
 
 Response:
 
@@ -155,13 +157,13 @@ Response:
 }
 ```
 
-## Je Input Channel Farbe und Helligkeit setzen
+## Set color and brightness of an input channel
 
 Request:
 
 `PATCH http://{wiser_ip}/api/devices/config/{config_id}/inputs/{channel}`
 
-Mit dem Body:
+With the body:
 
 ```JSON
 {
@@ -171,59 +173,59 @@ Mit dem Body:
 }
 ```
 
-Die Response enthält die neue Konfiguration des Inputs, wie beim Holen.
+The response contains the new configuration of the input, in the same format as when getting it.
 
-### Farbregel
+### Color rule
 
-Mit der Option `--preset` werden Farbe und Helligkeit anhand des `sub_type` festgelegt:
+With the `--preset` option, color and brightness are determined by the `sub_type`:
 
-| sub_type | Farbe | color | foreground_bri | background_bri |
+| sub_type | Color name | color | foreground_bri | background_bri |
 |---|---|---|---|---|
-| `toggle` | weiss | `#ffffff` | 80 | 20 |
-| `scene` | rot | `#ff0000` | 80 | 20 |
-| `up down` | grün | `#00ff00` | 80 | 20 |
+| `toggle` | white | `#ffffff` | 80 | 20 |
+| `scene` | red | `#ff0000` | 80 | 20 |
+| `up down` | green | `#00ff00` | 80 | 20 |
 
-## Je Device die Config abschliessen
+## Finish the config of a device
 
-Anwenden, ohne Body:
+Apply, no body:
 
 `PUT http://{wiser_ip}/api/devices/config/{config_id}`
 
-Verwerfen, ohne Body:
+Discard, no body:
 
 `DELETE http://{wiser_ip}/api/devices/config/{config_id}`
 
-## Verwendung
+## Usage
 
-Benötigt Python 3, keine weiteren Pakete.
+Requires Python 3, no additional packages.
 
-Zugangsdaten setzen:
+Set the credentials:
 
 ```PowerShell
 $env:WISER_HOST = "192.168.1.50"
-$env:WISER_TOKEN = "{userid}"   # ohne "Bearer"
+$env:WISER_TOKEN = "{userid}"   # without "Bearer"
 ```
 
-Tabelle schreiben, entweder mit den aktuellen Werten oder mit der Farbregel:
+Write the table, either with the current values or with the color rule:
 
 ```PowerShell
-python wiser_setter.py export            # aktuelle Werte
-python wiser_setter.py export --preset   # Farbregel
+python wiser_setter.py export            # current values
+python wiser_setter.py export --preset   # color rule
 ```
 
-Danach bei Bedarf in `inputs.csv` die Spalten `color`, `foreground_bri` und `background_bri` bearbeiten und die Tabelle anwenden:
+Then, if needed, edit the `color`, `foreground_bri` and `background_bri` columns in `inputs.csv` and apply the table:
 
 ```PowerShell
-python wiser_setter.py apply --dry-run   # zeigt nur die Änderungen
-python wiser_setter.py apply             # setzt die Werte
+python wiser_setter.py apply --dry-run   # only shows the changes
+python wiser_setter.py apply             # sets the values
 ```
 
-Der Export ändert keine Werte auf den Devices. Eine bestehende Tabelle überschreibt er nur mit `--force`. Mit `--file` lässt sich eine andere Datei als `inputs.csv` angeben, zum Beispiel um die aktuellen Werte vorher zu sichern.
+The export does not change any values on the devices. It only overwrites an existing table with `--force`. Use `--file` to specify a file other than `inputs.csv`, for example to back up the current values first.
 
-Mit `--preset` behalten Inputs mit einem anderen `sub_type` ihre aktuellen Werte und werden gemeldet.
+With `--preset`, inputs with any other `sub_type` keep their current values and are reported.
 
-Leere Zellen und gelöschte Zeilen bleiben auf dem Device unverändert.
+Empty cells and deleted rows leave the values on the device unchanged. The program's messages are in German.
 
-## Lizenz
+## License
 
 [MIT](LICENSE), Copyright (c) 2026 die.internauten.ch GmbH
