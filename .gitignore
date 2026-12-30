@@ -1,0 +1,5 @@
+# Exportierte Tabellen
+*.csv
+
+# Python
+__pycache__/
