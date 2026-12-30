@@ -223,3 +223,7 @@ Der Export ändert keine Werte auf den Devices. Eine bestehende Tabelle übersch
 Mit `--preset` behalten Inputs mit einem anderen `sub_type` ihre aktuellen Werte und werden gemeldet.
 
 Leere Zellen und gelöschte Zeilen bleiben auf dem Device unverändert.
+
+## Lizenz
+
+[MIT](LICENSE), Copyright (c) 2026 die.internauten.ch GmbH
